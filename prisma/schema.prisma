@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("admin")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model HeroSection {
+  id          String @id @default("main")
+  headline    String @default("Transforming Ideas Into Powerful Digital Products")
+  subheadline String @default("We build websites, applications, and automation systems that help businesses scale faster.")
+  button1Text String @default("Start Your Project")
+  button1Link String @default("#contact")
+  button2Text String @default("View Our Work")
+  button2Link String @default("#portfolio")
+  background  String @default("")
+}
+
+model AboutSection {
+  id      String @id @default("main")
+  content String @default("Pixcel To Code is a software development agency focused on building high-performance digital solutions for startups, entrepreneurs, and businesses. We combine strategy, design, and development to create products that deliver measurable results.")
+  image   String @default("")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  icon        String   @default("🚀")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  category     String
+  description  String
+  technologies String
+  image        String   @default("")
+  link         String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Testimonial {
+  id      String @id @default(cuid())
+  name    String
+  role    String
+  company String
+  content String
+  rating  Int    @default(5)
+}
+
+model FAQ {
+  id       String @id @default(cuid())
+  question String
+  answer   String
+  order    Int    @default(0)
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String   @default("")
+  image     String   @default("")
+  socials   String   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String   @default("")
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  content   String
+  excerpt   String   @default("")
+  category  String   @default("")
+  image     String   @default("")
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String
+  publicId  String   @default("")
+  filename  String
+  mimeType  String   @default("")
+  size      Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id          String @id @default("main")
+  companyName String @default("Pixcel To Code")
+  phone       String @default("+20 1011600277")
+  email       String @default("brandshop4050@gmail.com")
+  address     String @default("")
+  logo        String @default("")
+  favicon     String @default("")
+  twitter     String @default("")
+  linkedin    String @default("")
+  github      String @default("")
+  dribbble    String @default("")
+}
+
+model SEO {
+  id              String @id @default("main")
+  metaTitle       String @default("Pixcel To Code | Digital Agency - Software Development")
+  metaDescription String @default("Transforming Ideas Into Powerful Digital Products. We build websites, applications, and automation systems that help businesses scale faster.")
+  ogTitle         String @default("Pixcel To Code | Digital Agency")
+  ogDescription   String @default("We build websites, applications, and automation systems that help businesses scale faster.")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  page      String   @default("/")
+  source    String   @default("direct")
+  visitorId String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model VisitorCount {
+  id    String @id @default("main")
+  count Int    @default(0)
+}
